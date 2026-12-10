@@ -35,6 +35,7 @@ Date: Fall 2026
 </table>
 {% else %}
 <p class="muted">No grading breakdown submitted yet.</p>
+<p><a class="button" href="{% url 'grade_calculator' offering.pk %}">Grade calculator</a></p>
 {% endif %}
 
 <h3>Reviews ({{offering.review_set.count}})</h3>

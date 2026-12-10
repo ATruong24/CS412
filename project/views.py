@@ -4,7 +4,7 @@ Author: Anthony Truong
 Date: Fall 2026
 '''
 
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.db.models import Q, Avg, Count
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -17,6 +17,13 @@ from .forms import ReviewForm
 
 # order of semesters within a year, for sorting offerings chronologically
 SEMESTER_ORDER = {'Spring': 0, 'Summer': 1, 'Fall': 2}
+# Grade Cutoff for CS off BU Website
+GRADE_SCALE = [
+    ('A', 93), ('A-', 90),
+    ('B+', 87), ('B', 83), ('B-', 80),
+    ('C+', 77), ('C', 73), ('C-', 70),
+    ('D+', 67), ('D', 63), ('D-', 60),
+]
 
 
 class CourseListView(ListView):
@@ -213,3 +220,71 @@ class DeleteReviewView(StudentLoginRequiredMixin, DeleteView):
     def get_success_url(self):
         '''Return to the offering page after deleting'''
         return reverse('offering_detail', kwargs={'pk': self.object.offering.pk})
+
+
+def grade_calculator(request, pk):
+    '''
+    Show an offering's grade components as a form. When scores are submitted calculate the current grade and the average needed on the remaining
+    components to reach each letter grade
+    '''
+    offering = get_object_or_404(Offering, pk=pk)
+    components = offering.gradecomponent_set.all()
+    total_weight = sum(float(c.weight) for c in components)
+
+    rows = []               
+    errors = []             
+    completed_weight = 0.0  
+    weighted_sum = 0.0      
+
+    for component in components:
+        raw = request.GET.get(f'score_{component.pk}', '').strip()
+        rows.append({'component': component, 'value': raw})
+
+        if raw == '':
+            continue
+        try:
+            score = float(raw)
+        except ValueError:
+            errors.append(f'"{raw}" is not a number ({component.name}).')
+            continue
+        if score < 0:
+            errors.append(f'Scores cannot be negative ({component.name}).')
+            continue
+
+        completed_weight += float(component.weight)
+        weighted_sum += score * float(component.weight)
+
+    context = {
+        'offering': offering,
+        'rows': rows,
+        'errors': errors,
+        'total_weight': total_weight,
+    }
+
+    # Caluclates when valid scores
+    if completed_weight > 0 and not errors:
+        remaining_weight = total_weight - completed_weight
+        results = []
+
+        for letter, cutoff in GRADE_SCALE:
+            if remaining_weight <= 0:
+                needed = None
+                final_grade = weighted_sum / total_weight
+                status = 'Earned' if final_grade >= cutoff else 'Not reached'
+            else:
+                needed = (cutoff * total_weight - weighted_sum) / remaining_weight
+                if needed <= 0:
+                    status = 'Already secured'
+                elif needed > 100:
+                    status = 'Not reachable'
+                else:
+                    status = 'Needed'
+            results.append({'letter': letter, 'cutoff': cutoff,
+                            'needed': needed, 'status': status})
+
+        context['current_grade'] = weighted_sum / completed_weight
+        context['completed_weight'] = completed_weight
+        context['remaining_weight'] = remaining_weight
+        context['results'] = results
+
+    return render(request, 'project/grade_calculator.html', context)

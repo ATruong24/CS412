@@ -1,0 +1,87 @@
+<!--
+Description: Grade caluclator for one course offering
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Grade Calculator</h2>
+    <p>
+        <a href="{% url 'offering_detail' offering.pk %}">
+            {{offering.course.department}} {{offering.course.number}}: {{offering.course.title}}</a><br>
+        {{offering.semester}} {{offering.year}} with
+        {{offering.professor.first_name}} {{offering.professor.last_name}}
+    </p>
+</div>
+
+{% if not rows %}
+    <p>This offering has no grading breakdown yet, so the calculator can't be used.</p>
+{% else %}
+
+    {% if total_weight != 100 %}
+    <p class="muted">Note: these components add up to {{total_weight|floatformat:0}}%, not 100%.</p>
+    {% endif %}
+
+    <!-- Enter Scores -->
+    <form method="GET" action="{% url 'grade_calculator' offering.pk %}">
+        <table>
+            <tr>
+                <th>Component</th>
+                <th>Weight</th>
+                <th>Your score (%)</th>
+            </tr>
+            {% for row in rows %}
+            <tr>
+                <td>{{row.component.name}}</td>
+                <td>{{row.component.weight|floatformat:0}}%</td>
+                <td>
+                    <input type="number" step="0.01" min="0"
+                           name="score_{{row.component.pk}}" value="{{row.value}}"
+                           placeholder="not done yet">
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        <button type="submit" class="button">Calculate</button>
+        <a href="{% url 'grade_calculator' offering.pk %}">Clear</a>
+    </form>
+
+    {% for error in errors %}
+    <p class="errorlist">{{error}}</p>
+    {% endfor %}
+
+    {% if results %}
+    <h3>Results</h3>
+    <p>
+        Current grade on completed work: <strong>{{current_grade|floatformat:1}}%</strong><br>
+        Completed: {{completed_weight|floatformat:0}}% of the course.
+        Remaining: {{remaining_weight|floatformat:0}}%.
+    </p>
+
+    <table>
+        <tr>
+            <th>Target</th>
+            <th>Minimum</th>
+            <th>Average needed on remaining work</th>
+        </tr>
+        {% for result in results %}
+        <tr>
+            <td>{{result.letter}}</td>
+            <td>{{result.cutoff}}%</td>
+            <td>
+                {% if result.status == 'Needed' %}
+                    {{result.needed|floatformat:1}}%
+                {% else %}
+                    {{result.status}}
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+{% endif %}
+{% endblock %}
