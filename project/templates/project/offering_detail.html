@@ -7,6 +7,7 @@ Date: Fall 2026
 {% extends 'project/base.html' %}
 
 {% block content %}
+<p><a href="{% url 'course_detail' offering.course.pk %}">← Back to {{offering.course.department}} {{offering.course.number}}</a></p>
 <div class="card">
     <h2>
         <a href="{% url 'course_detail' offering.course.pk %}">
@@ -20,6 +21,9 @@ Date: Fall 2026
 </div>
 
 <h3>Grading Breakdown</h3>
+{% if user.is_authenticated %}
+<p><a class="button" href="{% url 'create_grade_component' offering.pk %}">Add a grading component</a></p>
+{% endif %}
 {% if offering.gradecomponent_set.all %}
 <table>
     <tr>

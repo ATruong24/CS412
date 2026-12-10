@@ -1,0 +1,43 @@
+<!--
+Description: Login form for students
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<p><a href="{{cancel_url}}">← Back</a></p>
+
+<div class="card">
+    <h2>{{page_title}}</h2>
+
+    {% if help_url %}
+    <p class="muted">{{help_text}} <a href="{{help_url}}">{{help_link_text}}</a></p>
+    {% endif %}
+
+    {% if existing_components %}
+    <h3>Current breakdown</h3>
+    <table>
+        <tr>
+            <th>Component</th>
+            <th>Weight</th>
+        </tr>
+        {% for component in existing_components %}
+        <tr>
+            <td>{{component.name}}</td>
+            <td>{{component.weight|floatformat:0}}%</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <p class="muted">{{remaining_weight|floatformat:0}}% left to assign.</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <button type="submit" class="button">Save</button>
+        <a href="{{cancel_url}}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

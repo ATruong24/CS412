@@ -5,7 +5,6 @@ Date: Fall 2026
 -->
 
 {% extends 'project/base.html' %}
-
 {% block content %}
 <div class="card">
     <h2>{{course.department}} {{course.number}}: {{course.title}}</h2>
@@ -42,6 +41,9 @@ Date: Fall 2026
 
 <!-- each time the course was offered -->
 <h3>Offering History</h3>
+{% if user.is_authenticated %}
+<p><a class="button" href="{% url 'create_offering' course.pk %}">Add an offering</a></p>
+{% endif %}
 <table>
     <tr>
         <th>Semester</th>

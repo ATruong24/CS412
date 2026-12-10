@@ -8,6 +8,9 @@ Date: Fall 2026
 
 {% block content %}
 <h2>All Courses</h2>
+{% if user.is_authenticated %}
+<p><a class="button" href="{% url 'create_course' %}">Add a course</a></p>
+{% endif %}
 
 <div class="card">
     <form method="GET" action="{% url 'course_list' %}">

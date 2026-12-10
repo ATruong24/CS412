@@ -11,9 +11,12 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 import plotly
 import plotly.graph_objs as go
-
-from .models import Course, Professor, Offering, Review, Profile
-from .forms import ReviewForm
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
+from django.shortcuts import redirect
+from .models import Course, Professor, Offering, Review, Profile, GradeComponent
+from .forms import (ReviewForm, ProfileForm, CourseForm, ProfessorForm,
+                    OfferingForm, GradeComponentForm)
 
 # order of semesters within a year, for sorting offerings chronologically
 SEMESTER_ORDER = {'Spring': 0, 'Summer': 1, 'Fall': 2}
@@ -205,6 +208,119 @@ class UpdateReviewView(StudentLoginRequiredMixin, UpdateView):
     def get_success_url(self):
         return reverse('offering_detail', kwargs={'pk': self.object.offering.pk})
 
+# ---------------- adding courses, professors, offerings, grading ----------------
+
+class CreateCourseView(StudentLoginRequiredMixin, CreateView):
+    '''Let a logged-in student add a course to the catalog.'''
+
+    form_class = CourseForm
+    template_name = 'project/form_page.html'
+
+    def get_context_data(self, **kwargs):
+        '''Add the page title and the Cancel link.'''
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Add a course'
+        context['cancel_url'] = reverse('course_list')
+        return context
+
+    def get_success_url(self):
+        '''Go to the new course's page.'''
+        return reverse('course_detail', kwargs={'pk': self.object.pk})
+
+
+class CreateProfessorView(StudentLoginRequiredMixin, CreateView):
+    '''Let a logged-in student add a professor.'''
+
+    form_class = ProfessorForm
+    template_name = 'project/form_page.html'
+
+    def get_context_data(self, **kwargs):
+        '''Add the page title and the Cancel link.'''
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Add a professor'
+        context['cancel_url'] = reverse('professor_list')
+        return context
+
+    def get_success_url(self):
+        '''Go to the new professor's page.'''
+        return reverse('professor_detail', kwargs={'pk': self.object.pk})
+
+
+class CreateOfferingView(StudentLoginRequiredMixin, CreateView):
+    '''Let a logged-in student add a semester offering to a course.'''
+
+    form_class = OfferingForm
+    template_name = 'project/form_page.html'
+
+    def get_course(self):
+        '''Return the course named in the URL.'''
+        return get_object_or_404(Course, pk=self.kwargs['pk'])
+
+    def get_context_data(self, **kwargs):
+        '''Add the page title, a hint about adding professors, and the Cancel link.'''
+        context = super().get_context_data(**kwargs)
+        course = self.get_course()
+        context['page_title'] = f'Add an offering of {course.department} {course.number}'
+        context['help_text'] = 'Professor not listed?'
+        context['help_url'] = reverse('create_professor')
+        context['help_link_text'] = 'Add a professor first.'
+        context['cancel_url'] = reverse('course_detail', kwargs={'pk': course.pk})
+        return context
+
+    def form_valid(self, form):
+        '''Attach the course, refusing duplicates of an existing offering.'''
+        course = self.get_course()
+        data = form.cleaned_data
+        if Offering.objects.filter(course=course, professor=data['professor'],
+                                   semester=data['semester'], year=data['year']).exists():
+            form.add_error(None, 'That offering already exists.')
+            return self.form_invalid(form)
+
+        form.instance.course = course
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        '''Go to the new offering's page.'''
+        return reverse('offering_detail', kwargs={'pk': self.object.pk})
+
+
+class CreateGradeComponentView(StudentLoginRequiredMixin, CreateView):
+    '''Let a logged-in student add one part of an offering's grading breakdown.'''
+
+    form_class = GradeComponentForm
+    template_name = 'project/form_page.html'
+
+    def get_offering(self):
+        '''Return the offering named in the URL.'''
+        return get_object_or_404(Offering, pk=self.kwargs['pk'])
+
+    def get_context_data(self, **kwargs):
+        '''Add the title, the existing components, the remaining weight, and the Cancel link.'''
+        context = super().get_context_data(**kwargs)
+        offering = self.get_offering()
+        components = offering.gradecomponent_set.all()
+        context['page_title'] = f'Add to the grading breakdown: {offering}'
+        context['existing_components'] = components
+        context['remaining_weight'] = 100 - sum(c.weight for c in components)
+        context['cancel_url'] = reverse('offering_detail', kwargs={'pk': offering.pk})
+        return context
+
+    def form_valid(self, form):
+        '''Attach the offering and submitter, keeping the total weight at or below 100%.'''
+        offering = self.get_offering()
+        used = sum(c.weight for c in offering.gradecomponent_set.all())
+
+        if used + form.cleaned_data['weight'] > 100:
+            form.add_error('weight', f'Only {100 - used}% of the grade is left to assign.')
+            return self.form_invalid(form)
+
+        form.instance.offering = offering
+        form.instance.submitted_by = self.get_profile()
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        '''Return to the offering page.'''
+        return reverse('offering_detail', kwargs={'pk': self.object.offering.pk})
 
 class DeleteReviewView(StudentLoginRequiredMixin, DeleteView):
     '''Lets a student delete one of their own reviews'''
@@ -220,6 +336,50 @@ class DeleteReviewView(StudentLoginRequiredMixin, DeleteView):
     def get_success_url(self):
         '''Return to the offering page after deleting'''
         return reverse('offering_detail', kwargs={'pk': self.object.offering.pk})
+
+# ---------------- sign up ----------------
+
+class SignUpView(CreateView):
+    '''Create a new User and their Profile from one form'''
+
+    form_class = ProfileForm
+    template_name = 'project/signup.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('course_list')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        '''Add a UserCreationForm username and password to the context'''
+        context = super().get_context_data(**kwargs)
+        if 'user_form' not in context:
+            context['user_form'] = UserCreationForm()
+        return context
+
+    def form_valid(self, form):
+        '''Create the User, log them in, attach them to the Profile, and save.'''
+        user_form = UserCreationForm(self.request.POST)
+
+        if not user_form.is_valid():
+            return self.render_to_response(
+                self.get_context_data(form=form, user_form=user_form))
+
+        user = user_form.save()
+        login(self.request, user, backend='django.contrib.auth.backends.ModelBackend')
+        form.instance.user = user
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        '''Show errors from both forms, keeping what the user typed.'''
+        user_form = UserCreationForm(self.request.POST)
+        user_form.is_valid()   
+        return self.render_to_response(
+            self.get_context_data(form=form, user_form=user_form))
+
+    def get_success_url(self):
+        '''Go to the course list after signing up.'''
+        return reverse('course_list')
 
 
 def grade_calculator(request, pk):
