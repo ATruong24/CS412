@@ -13,24 +13,80 @@ Date: Fall 2026
     <p>{{course.description}}</p>
 </div>
 
+<!-- overall averages for the course -->
+<div class="card stats">
+    <div class="stat">
+        <strong>{{summary.avg_rating|floatformat:1|default:"-"}}</strong>
+        Avg rating
+    </div>
+    <div class="stat">
+        <strong>{{summary.avg_difficulty|floatformat:1|default:"-"}}</strong>
+        Avg difficulty
+    </div>
+    <div class="stat">
+        <strong>{{summary.avg_hours|floatformat:1|default:"-"}}</strong>
+        Hours per week
+    </div>
+    <div class="stat">
+        <strong>{{summary.num_reviews}}</strong>
+        Reviews
+    </div>
+</div>
+
+<!-- the graph -->
+{% if graph_div %}
+<div class="card">
+    {{graph_div|safe}}
+</div>
+{% endif %}
+
+<!-- each time the course was offered -->
 <h3>Offering History</h3>
 <table>
     <tr>
         <th>Semester</th>
         <th>Professor</th>
+        <th>Avg Rating</th>
+        <th>Avg Difficulty</th>
+        <th>Hours/Week</th>
         <th>Reviews</th>
         <th></th>
     </tr>
-    {% for offering in course.offering_set.all %}
+    {% for offering in offerings %}
     <tr>
         <td>{{offering.semester}} {{offering.year}}</td>
         <td><a href="{% url 'professor_detail' offering.professor.pk %}">
             {{offering.professor.first_name}} {{offering.professor.last_name}}</a></td>
-        <td>{{offering.review_set.count}}</td>
+        <td>{{offering.avg_rating|floatformat:1|default:"-"}}</td>
+        <td>{{offering.avg_difficulty|floatformat:1|default:"-"}}</td>
+        <td>{{offering.avg_hours|floatformat:1|default:"-"}}</td>
+        <td>{{offering.num_reviews}}</td>
         <td><a href="{% url 'offering_detail' offering.pk %}">View</a></td>
     </tr>
     {% empty %}
-    <tr><td colspan="4">This course has no offerings yet.</td></tr>
+    <tr><td colspan="7">This course has no offerings yet.</td></tr>
+    {% endfor %}
+</table>
+
+<!-- professors who have taught it, best rated first -->
+<h3>Professor Comparison</h3>
+<table>
+    <tr>
+        <th>Professor</th>
+        <th>Times Taught</th>
+        <th>Avg Rating</th>
+        <th>Avg Difficulty</th>
+        <th>Reviews</th>
+    </tr>
+    {% for professor in professors %}
+    <tr>
+        <td><a href="{% url 'professor_detail' professor.pk %}">
+            {{professor.first_name}} {{professor.last_name}}</a></td>
+        <td>{{professor.times_taught}}</td>
+        <td>{{professor.avg_rating|floatformat:1|default:"-"}}</td>
+        <td>{{professor.avg_difficulty|floatformat:1|default:"-"}}</td>
+        <td>{{professor.num_reviews}}</td>
+    </tr>
     {% endfor %}
 </table>
 

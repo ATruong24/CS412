@@ -1,0 +1,19 @@
+<!--
+Description: Login form for students
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Log in</h2>
+    <form method="POST" action="{% url 'project_login' %}">
+        {% csrf_token %}
+        {{form.as_p}}
+        <input type="hidden" name="next" value="{% if next %}{{next}}{% else %}{% url 'course_list' %}{% endif %}">
+        <button type="submit" class="button">Log in</button>
+    </form>
+</div>
+{% endblock %}

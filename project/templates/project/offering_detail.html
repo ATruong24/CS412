@@ -1,6 +1,9 @@
-<!-- File: project/templates/project/offering_detail.html
-     Author: Anthony Truong (atruong4@bu.edu), Fall 2026
-     Description: One offering: its grading breakdown and student reviews. -->
+<!--
+Description: One course details and its full offering history
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
 {% extends 'project/base.html' %}
 
 {% block content %}
@@ -35,18 +38,32 @@
 {% endif %}
 
 <h3>Reviews ({{offering.review_set.count}})</h3>
+
+{% if user.is_authenticated %}
+    <p><a class="button" href="{% url 'create_review' offering.pk %}">Write a review</a></p>
+{% else %}
+    <p><a href="{% url 'project_login' %}?next={{request.path}}">Log in to write a review</a></p>
+{% endif %}
+
 {% for review in offering.review_set.all %}
 <div class="card">
     <strong>{{review.profile.display_name}}</strong>
-    <span class="muted"> {{review.timestamp|date:"M j, Y"}}</span>
+    <span class="muted">{{review.timestamp|date:"M j, Y"}}</span>
     <p>
-        Rating: {{review.overall_rating}}/5 ·
-        Difficulty: {{review.difficulty}}/5 ·
-        {{review.hours_per_week}} hrs/week
-        {% if review.grade_received %} · Grade: {{review.grade_received}}{% endif %}
-        · Would take again: {{review.would_take_again|yesno:"Yes,No"}}
+        Rating: {{review.overall_rating}}/5<br>
+        Difficulty: {{review.difficulty}}/5<br>
+        Hours per week: {{review.hours_per_week}}<br>
+        {% if review.grade_received %}Grade: {{review.grade_received}}<br>{% endif %}
+        Would take again: {{review.would_take_again|yesno:"Yes,No"}}
     </p>
     <p>{{review.text}}</p>
+
+    {% if review.profile.user == user %}
+    <p>
+        <a href="{% url 'update_review' review.pk %}">Edit</a> |
+        <a href="{% url 'delete_review' review.pk %}">Delete</a>
+    </p>
+    {% endif %}
 </div>
 {% empty %}
 <p class="muted">No reviews yet.</p>

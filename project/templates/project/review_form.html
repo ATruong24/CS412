@@ -1,0 +1,24 @@
+<!--
+Description: Form to write a new review or edit an existing one
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>{% if review %}Edit your review{% else %}Write a review{% endif %}</h2>
+    <p class="muted">
+        {{offering.course.department}} {{offering.course.number}}: {{offering.course.title}}<br>
+        {{offering.semester}} {{offering.year}} with {{offering.professor.first_name}} {{offering.professor.last_name}}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{form.as_p}}
+        <button type="submit" class="button">Save review</button>
+        <a href="{% url 'offering_detail' offering.pk %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

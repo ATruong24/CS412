@@ -1,0 +1,24 @@
+<!--
+Description: Ask students to confirm deleting one review or not
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Delete this review?</h2>
+    <p>
+        Your review of {{review.offering.course.department}} {{review.offering.course.number}}
+        ({{review.offering.semester}} {{review.offering.year}}):
+    </p>
+    <p class="muted">"{{review.text}}"</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="button">Yes, delete it</button>
+        <a href="{% url 'offering_detail' review.offering.pk %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}
