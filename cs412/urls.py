@@ -31,6 +31,8 @@ urlpatterns = [
     path('cs412/voter_analytics/', include("voter_analytics.urls")),
     # Added path to dadjokes
     path('cs412/dadjokes/', include("dadjokes.urls")),
+    # Added path to Final Project
+    path('cs412/project/', include("project.urls")),
 ]
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

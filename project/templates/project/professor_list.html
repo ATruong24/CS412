@@ -1,0 +1,28 @@
+<!--
+Description: Lists all professors with their history
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<h2>All Professors</h2>
+
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Department</th>
+        <th>Offerings Taught</th>
+    </tr>
+    {% for professor in professors %}
+    <tr>
+        <td><a href="{% url 'professor_detail' professor.pk %}">{{professor.first_name}} {{professor.last_name}}</a></td>
+        <td>{{professor.department}}</td>
+        <td>{{professor.offering_set.count}}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">No professors yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

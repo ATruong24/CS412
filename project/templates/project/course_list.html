@@ -1,0 +1,30 @@
+<!--
+Description: Lists every course with its history
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<h2>All Courses</h2>
+
+<table>
+    <tr>
+        <th>Course</th>
+        <th>Title</th>
+        <th>Credits</th>
+        <th>Times Offered</th>
+    </tr>
+    {% for course in courses %}
+    <tr>
+        <td><a href="{% url 'course_detail' course.pk %}">{{course.department}} {{course.number}}</a></td>
+        <td>{{course.title}}</td>
+        <td>{{course.credits}}</td>
+        <td>{{course.offering_set.count}}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No courses yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

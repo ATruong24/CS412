@@ -1,0 +1,54 @@
+<!-- File: project/templates/project/offering_detail.html
+     Author: Anthony Truong (atruong4@bu.edu), Fall 2026
+     Description: One offering: its grading breakdown and student reviews. -->
+{% extends 'project/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>
+        <a href="{% url 'course_detail' offering.course.pk %}">
+            {{offering.course.department}} {{offering.course.number}}: {{offering.course.title}}</a>
+    </h2>
+    <p>
+        {{offering.semester}} {{offering.year}} with
+        <a href="{% url 'professor_detail' offering.professor.pk %}">
+            {{offering.professor.first_name}} {{offering.professor.last_name}}</a>
+    </p>
+</div>
+
+<h3>Grading Breakdown</h3>
+{% if offering.gradecomponent_set.all %}
+<table>
+    <tr>
+        <th>Component</th>
+        <th>Weight</th>
+    </tr>
+    {% for component in offering.gradecomponent_set.all %}
+    <tr>
+        <td>{{component.name}}</td>
+        <td>{{component.weight}}%</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">No grading breakdown submitted yet.</p>
+{% endif %}
+
+<h3>Reviews ({{offering.review_set.count}})</h3>
+{% for review in offering.review_set.all %}
+<div class="card">
+    <strong>{{review.profile.display_name}}</strong>
+    <span class="muted"> {{review.timestamp|date:"M j, Y"}}</span>
+    <p>
+        Rating: {{review.overall_rating}}/5 ·
+        Difficulty: {{review.difficulty}}/5 ·
+        {{review.hours_per_week}} hrs/week
+        {% if review.grade_received %} · Grade: {{review.grade_received}}{% endif %}
+        · Would take again: {{review.would_take_again|yesno:"Yes,No"}}
+    </p>
+    <p>{{review.text}}</p>
+</div>
+{% empty %}
+<p class="muted">No reviews yet.</p>
+{% endfor %}
+{% endblock %}

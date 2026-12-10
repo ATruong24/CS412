@@ -1,0 +1,37 @@
+<!--
+Description: One professor and every offering they have taught previously
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>{{professor.first_name}} {{professor.last_name}}</h2>
+    <p class="muted">Department: {{professor.department}}</p>
+</div>
+
+<h3>Courses Taught</h3>
+<table>
+    <tr>
+        <th>Course</th>
+        <th>Semester</th>
+        <th>Reviews</th>
+        <th></th>
+    </tr>
+    {% for offering in professor.offering_set.all %}
+    <tr>
+        <td><a href="{% url 'course_detail' offering.course.pk %}">
+            {{offering.course.department}} {{offering.course.number}}: {{offering.course.title}}</a></td>
+        <td>{{offering.semester}} {{offering.year}}</td>
+        <td>{{offering.review_set.count}}</td>
+        <td><a href="{% url 'offering_detail' offering.pk %}">View</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No offerings yet.</td></tr>
+    {% endfor %}
+</table>
+
+<p><a href="{% url 'professor_list' %}">← All professors</a></p>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!--
+Description: One course details and its full offering history
+Author: Anthony Truong
+Date: Fall 2026
+-->
+
+{% extends 'project/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>{{course.department}} {{course.number}}: {{course.title}}</h2>
+    <p class="muted">{{course.credits}} credits</p>
+    <p>{{course.description}}</p>
+</div>
+
+<h3>Offering History</h3>
+<table>
+    <tr>
+        <th>Semester</th>
+        <th>Professor</th>
+        <th>Reviews</th>
+        <th></th>
+    </tr>
+    {% for offering in course.offering_set.all %}
+    <tr>
+        <td>{{offering.semester}} {{offering.year}}</td>
+        <td><a href="{% url 'professor_detail' offering.professor.pk %}">
+            {{offering.professor.first_name}} {{offering.professor.last_name}}</a></td>
+        <td>{{offering.review_set.count}}</td>
+        <td><a href="{% url 'offering_detail' offering.pk %}">View</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">This course has no offerings yet.</td></tr>
+    {% endfor %}
+</table>
+
+<p><a href="{% url 'course_list' %}">← All courses</a></p>
+{% endblock %}
