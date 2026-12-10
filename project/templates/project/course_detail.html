@@ -12,7 +12,7 @@ Date: Fall 2026
     <p>{{course.description}}</p>
 </div>
 
-<!-- overall averages for the course -->
+<!-- Averages -->
 <div class="card stats">
     <div class="stat">
         <strong>{{summary.avg_rating|floatformat:1|default:"-"}}</strong>
@@ -32,14 +32,13 @@ Date: Fall 2026
     </div>
 </div>
 
-<!-- the graph -->
 {% if graph_div %}
 <div class="card">
     {{graph_div|safe}}
 </div>
 {% endif %}
 
-<!-- each time the course was offered -->
+<!-- Each Time Course is OFfered -->
 <h3>Offering History</h3>
 {% if user.is_authenticated %}
 <p><a class="button" href="{% url 'create_offering' course.pk %}">Add an offering</a></p>
@@ -70,7 +69,7 @@ Date: Fall 2026
     {% endfor %}
 </table>
 
-<!-- professors who have taught it, best rated first -->
+<!-- Professors who preivously taught -->
 <h3>Professor Comparison</h3>
 <table>
     <tr>

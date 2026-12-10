@@ -15,11 +15,11 @@ from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect
 from .models import Course, Professor, Offering, Review, Profile, GradeComponent
-from .forms import (ReviewForm, ProfileForm, CourseForm, ProfessorForm,
-                    OfferingForm, GradeComponentForm)
+from .forms import (ReviewForm, ProfileForm, CourseForm, ProfessorForm, OfferingForm, GradeComponentForm)
 
-# order of semesters within a year, for sorting offerings chronologically
+# Order of semesters within a year
 SEMESTER_ORDER = {'Spring': 0, 'Summer': 1, 'Fall': 2}
+
 # Grade Cutoff for CS off BU Website
 GRADE_SCALE = [
     ('A', 93), ('A-', 90),
@@ -27,7 +27,6 @@ GRADE_SCALE = [
     ('C+', 77), ('C', 73), ('C-', 70),
     ('D+', 67), ('D', 63), ('D-', 60),
 ]
-
 
 class CourseListView(ListView):
     '''Display all courses, filtered if requested'''
@@ -86,17 +85,17 @@ class CourseDetailView(DetailView):
         offerings = (Offering.objects.filter(course=course)
                      .select_related('professor')
                      .annotate(avg_rating=Avg('review__overall_rating'),
-                               avg_difficulty=Avg('review__difficulty'),
-                               avg_hours=Avg('review__hours_per_week'),
-                               num_reviews=Count('review')))
+                        avg_difficulty=Avg('review__difficulty'),
+                        avg_hours=Avg('review__hours_per_week'),
+                        num_reviews=Count('review')))
         context['offerings'] = offerings
 
         # Compare different professors
         context['professors'] = (Professor.objects.filter(offering__course=course)
                                  .annotate(times_taught=Count('offering', distinct=True),
-                                           avg_rating=Avg('offering__review__overall_rating'),
-                                           avg_difficulty=Avg('offering__review__difficulty'),
-                                           num_reviews=Count('offering__review', distinct=True))
+                                    avg_rating=Avg('offering__review__overall_rating'),
+                                    avg_difficulty=Avg('offering__review__difficulty'),
+                                    num_reviews=Count('offering__review', distinct=True))
                                  .order_by('-avg_rating'))
 
         # Graph: average rating and difficulty per semester
@@ -109,12 +108,11 @@ class CourseDetailView(DetailView):
             context['graph_div'] = plotly.offline.plot(
                 {'data': [rating_bars, difficulty_bars],
                  'layout': {'title': {'text': f'{course.department} {course.number} by semester'},
-                            'barmode': 'group',
-                            'yaxis': {'range': [0, 5], 'title': {'text': 'Average (1-5)'}}}},
+                    'barmode': 'group',
+                    'yaxis': {'range': [0, 5], 'title': {'text': 'Average (1-5)'}}}},
                 auto_open=False, output_type='div')
 
         return context
-
 
 class ProfessorListView(ListView):
     '''Display all professors'''
@@ -138,8 +136,6 @@ class OfferingDetailView(DetailView):
     model = Offering
     template_name = 'project/offering_detail.html'
     context_object_name = 'offering'
-
-
 
 class StudentLoginRequiredMixin(LoginRequiredMixin):
     '''Send users to app's login page and finds their Profile'''
@@ -173,11 +169,11 @@ class CreateReviewView(StudentLoginRequiredMixin, CreateView):
         profile = self.get_profile()
 
         if profile is None:
-            form.add_error(None, 'Your account does not have a student profile.')
+            form.add_error(None, 'Your account does not have an profile.')
             return self.form_invalid(form)
 
         if Review.objects.filter(offering=offering, profile=profile).exists():
-            form.add_error(None, 'You already reviewed this offering. Edit existing review instead.')
+            form.add_error(None, 'You already reviewed this course. Edit existing review instead.')
             return self.form_invalid(form)
 
         form.instance.offering = offering
@@ -208,34 +204,32 @@ class UpdateReviewView(StudentLoginRequiredMixin, UpdateView):
     def get_success_url(self):
         return reverse('offering_detail', kwargs={'pk': self.object.offering.pk})
 
-# ---------------- adding courses, professors, offerings, grading ----------------
-
 class CreateCourseView(StudentLoginRequiredMixin, CreateView):
-    '''Let a logged-in student add a course to the catalog.'''
+    '''Let a logged-in student add a course to the catalog'''
 
     form_class = CourseForm
     template_name = 'project/form_page.html'
 
     def get_context_data(self, **kwargs):
-        '''Add the page title and the Cancel link.'''
+        '''Add the page title and the cancel link'''
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Add a course'
         context['cancel_url'] = reverse('course_list')
         return context
 
     def get_success_url(self):
-        '''Go to the new course's page.'''
+        '''Go to the new course page'''
         return reverse('course_detail', kwargs={'pk': self.object.pk})
 
 
 class CreateProfessorView(StudentLoginRequiredMixin, CreateView):
-    '''Let a logged-in student add a professor.'''
+    '''Let a logged in student add a professor'''
 
     form_class = ProfessorForm
     template_name = 'project/form_page.html'
 
     def get_context_data(self, **kwargs):
-        '''Add the page title and the Cancel link.'''
+        '''Add the page title and the cancel link'''
         context = super().get_context_data(**kwargs)
         context['page_title'] = 'Add a professor'
         context['cancel_url'] = reverse('professor_list')
@@ -295,7 +289,7 @@ class CreateGradeComponentView(StudentLoginRequiredMixin, CreateView):
         return get_object_or_404(Offering, pk=self.kwargs['pk'])
 
     def get_context_data(self, **kwargs):
-        '''Add the title, the existing components, the remaining weight, and the Cancel link.'''
+        '''Add the title, the existing components, the remaining weight and the cancel link.'''
         context = super().get_context_data(**kwargs)
         offering = self.get_offering()
         components = offering.gradecomponent_set.all()
@@ -306,7 +300,7 @@ class CreateGradeComponentView(StudentLoginRequiredMixin, CreateView):
         return context
 
     def form_valid(self, form):
-        '''Attach the offering and submitter, keeping the total weight at or below 100%.'''
+        '''Attach the offering and submitter'''
         offering = self.get_offering()
         used = sum(c.weight for c in offering.gradecomponent_set.all())
 
@@ -319,7 +313,7 @@ class CreateGradeComponentView(StudentLoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
     def get_success_url(self):
-        '''Return to the offering page.'''
+        '''Return to the offering page'''
         return reverse('offering_detail', kwargs={'pk': self.object.offering.pk})
 
 class DeleteReviewView(StudentLoginRequiredMixin, DeleteView):
@@ -330,17 +324,15 @@ class DeleteReviewView(StudentLoginRequiredMixin, DeleteView):
     context_object_name = 'review'
 
     def get_queryset(self):
-        '''Only the logged in student's own reviews can be deleted.'''
+        '''Only the logged in student's own reviews can be deleted'''
         return Review.objects.filter(profile__user=self.request.user)
 
     def get_success_url(self):
         '''Return to the offering page after deleting'''
         return reverse('offering_detail', kwargs={'pk': self.object.offering.pk})
 
-# ---------------- sign up ----------------
-
 class SignUpView(CreateView):
-    '''Create a new User and their Profile from one form'''
+    '''Create a new User and their Profile'''
 
     form_class = ProfileForm
     template_name = 'project/signup.html'
@@ -358,7 +350,7 @@ class SignUpView(CreateView):
         return context
 
     def form_valid(self, form):
-        '''Create the User, log them in, attach them to the Profile, and save.'''
+        '''Create the User and log them in, attach them to the Profile'''
         user_form = UserCreationForm(self.request.POST)
 
         if not user_form.is_valid():
@@ -371,14 +363,14 @@ class SignUpView(CreateView):
         return super().form_valid(form)
 
     def form_invalid(self, form):
-        '''Show errors from both forms, keeping what the user typed.'''
+        '''Show errors from both forms'''
         user_form = UserCreationForm(self.request.POST)
         user_form.is_valid()   
         return self.render_to_response(
             self.get_context_data(form=form, user_form=user_form))
 
     def get_success_url(self):
-        '''Go to the course list after signing up.'''
+        '''Go to the course list after signing up'''
         return reverse('course_list')
 
 
@@ -405,10 +397,10 @@ def grade_calculator(request, pk):
         try:
             score = float(raw)
         except ValueError:
-            errors.append(f'"{raw}" is not a number ({component.name}).')
+            errors.append(f'"{raw}" is not a number.')
             continue
         if score < 0:
-            errors.append(f'Scores cannot be negative ({component.name}).')
+            errors.append(f'Scores cannot be negative.')
             continue
 
         completed_weight += float(component.weight)
@@ -421,7 +413,7 @@ def grade_calculator(request, pk):
         'total_weight': total_weight,
     }
 
-    # Caluclates when valid scores
+    ''' Caluclates when valid scores'''
     if completed_weight > 0 and not errors:
         remaining_weight = total_weight - completed_weight
         results = []

@@ -1,487 +1,316 @@
+/*
+<!--
+Description: CSS Style Sheet
+Author: Anthony Truong
+Date: Fall 2026
+-->
+*/
+
+/* ---------- theme colors ---------- */
+:root {
+    --red: #cc0000;             /* main red */
+    --red-dark: #990000;        /* hover and pressed states */
+    --red-light: #fdeaea;       /* soft red backgrounds */
+    --white: #ffffff;
+    --text: #222222;            /* body text */
+    --muted: #6b6b6b;           /* secondary text */
+    --border: #e6e6e6;          /* light lines */
+    --page: #fafafa;            /* page background, off-white */
+}
+
+/* ---------- base ---------- */
+* {
+    box-sizing: border-box;
+}
+
 body {
-    background-color: #fff;
-    color: slategray;
-    font-family: Arial, Helvetica, sans-serif;
     margin: 0;
-    padding-top: 70px;
-    padding-bottom: 90px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--page);
 }
 
-h1,h2,h3,h4,h5{
-    font-weight: normal;
-    background:aliceblue;
-    margin: 0;
-}
-
-a, a:visited {
-    color: slategrey;
+a {
+    color: var(--red);
+    font-weight: 600;
     text-decoration: none;
 }
 
 a:hover {
-    color: darkblue;
-    text-decoration: none;
-    background-color: white;
+    color: var(--red-dark);
+    text-decoration: underline;
 }
 
-.page-layout {
-    display: flex;
-    max-width: 1200px;
-    margin: 20px auto;
-    align-items: flex-start;
+h2 {
+    margin-top: 0;
+    color: var(--text);
 }
 
-.wrapper {
-    flex: 1;
-    padding: 0;
-    border: none;
+h3 {
+    margin: 30px 0 12px 0;
+    padding-bottom: 6px;
+    border-bottom: 3px solid var(--red);
+    display: inline-block;
 }
 
-.hero-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.hero-image {
-    max-width: 600px;
-    width: 100%;
-    margin-bottom: 20px;
-    border: 2px solid darkblue;
-}
-
-.sidebar a {
-    display: block;
-    margin-bottom: 15px;
-    font-size: 1.1em;
-    font-weight: bold;
-}
-
-.store-description {
-    font-size: 1.2em;
-    max-width: 800px;
-}
-
-.sidebar {
-    width: 200px;
-    padding: 20px 30px 20px 0;
-    border-right: 1px solid slategray;
-    margin-right: 30px;
-}
-
+/* ---------- header and navigation ---------- */
 header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 999;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 20px;
-    background: aliceblue;
+    background: var(--red);
+    color: var(--white);
+    padding: 18px 32px 14px 32px;
+    border-bottom: 5px solid var(--red-dark);
 }
 
-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 999;
-    padding: 10px 20px;
-    background: aliceblue;
-}
-
-footer p {
-    margin: 4px 0 0;
-}
-
-main {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 0 16px;
-}
-
-div.wrapper h1 {
-    text-align: center;
-    color: darkblue;
-    margin: 10px auto;
-    font-size: 2.4em;
-}
-
-div.wrapper h2 {
-    text-align: left;
-    color: darkblue;
-    margin: 5px auto;
-    font-size: 2em;
-}
-
-section {
-    border: 2px solid darkblue;    /* border around each event */
-    position: relative;
-    padding-bottom: 4px;
+header h1 {
+    margin: 0 0 8px 0;
+    font-size: 28px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
 nav {
-    justify-self: end;
-    background: none;
-    color: darkblue;
-}
-
-nav li {
-    display: inline-block;
-    margin-left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    flex-wrap: wrap;
 }
 
 nav a {
-    margin-left: 20px;
+    color: var(--white);
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
 }
 
-nav button {
-    background: none;
-    color: slategray;
-    font-family: Arial;
-    cursor: pointer;
-    border: 0;
-    font-size: 1.2em;
+nav a:hover {
+    color: var(--white);
+    text-decoration: none;
+    border-bottom: 2px solid var(--white);
 }
 
-.mc-table {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
-}
-
-.mc-table-head {
-    display: table-row;
-    font-size: 1.2em;
-}
-
-.mc-table-head .detail {
-    display: table-cell;
-    color:darkblue;
-    font-weight: bold;
-    background-color: white;
-    padding: 5px;
-    position: relative;
-}
-
-.mc-table-row  {
-    display: table-row;
-    background-color: white;
-}
-
-.mc-table-row .detail {
-    color:darkblue;
-    display: table-cell;
-    padding: 5px;
-    border-bottom: 1px dashed darkblue;    /* border around each row */
-}
-
-.mc-table-row .detail img {
-    max-height: 75px;
-}
-
-/* must have no space before :hover */
-.mc-table-row:hover {
-    background-color: aliceblue;
-}
-
-.site-form {
-    margin-top: 10px;
-    padding: 10px;
-}
-
-/* style the forms with class site-form */
-.site-form input, .site-form textarea, .site-form select {
-    display: block;
-    margin: 5px 0 0 0;
-    padding: 5px;
-}
-
-/* style the submit buttons */
-input[type="submit"] {
-    background: slategray;
-    border: 0;
-    color: #fff;
-    font-size: 1.1em;
-    border-radius: 4px;
-    margin: 5px 0;
-    padding: 6px 14px;
-    cursor: pointer;
-}
-
-input[type="submit"]:hover {
-    background: darkblue;
-}
-
-/* style the help text in the forms */
-.helptext, .helptext ul {
-    margin-top: 0;
-    color: #bbb;
-    font-size: 0.9em;
-}
-
-/* style the error list in the forms validation */
-.errorlist li {
-    padding: 10px;
-    list-style-type: none;
-    border: 1px solid crimson;
-    color: crimson;
-    margin: 10px 0;
-}
-
-.errorlist {
-    padding: 0px;
-}
-
-img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 8px;
-}
-
-/* form tables (create post, update post, update profile) */
-form table th {
-    text-align: left;
-    color: darkblue;
-    font-weight: normal;
-    padding: 8px 16px 8px 0;
-    vertical-align: top;
-}
-
-form table td {
-    padding: 8px 0;
-}
-
-form textarea, form input[type="text"], form input[type="url"] {
-    width: 100%;
-    max-width: 450px;
-    padding: 5px;
-}
-
-/* profile grid  */
-.profile-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 20px;
-    max-width: 1000px;
-    margin: 20px auto;
-}
-
-.profile-card {
-    text-align: center;
-    padding: 12px;
-    border: 1px solid aliceblue;
-    border-radius: 8px;
-}
-
-.profile-card:hover {
-    background-color: aliceblue;
-}
-
-.profile-card img {
-    width: 120px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 50%;
-}
-
-.profile-card h3 {
-    background: none;
-    margin-top: 10px;
-}
-
-/* single profile page */
-.profile-page {
+/* logged-in user and log out, pushed to the right */
+.user {
+    margin-left: auto;
     display: flex;
-    flex-wrap: wrap;
-    gap: 40px;
-    align-items: flex-start;
-    max-width: 800px;
-    margin: 20px auto;
-}
-
-.profile-page-image {
-    width: 200px;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 3px solid darkblue;
-}
-
-.profile-table th {
-    text-align: left;
-    color: darkblue;
-    font-weight: normal;
-    padding: 8px 20px 8px 0;
-    vertical-align: top;
-}
-
-.profile-table td {
-    padding: 8px 0;
-}
-
-/* post thumbnails  */
-.post-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    max-width: 800px;
-    margin: 20px auto;
-}
-
-.post-thumb img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 4px;
-}
-
-/* single post page */
-.post-page {
-    max-width: 700px;
-    margin: 20px auto;
-}
-
-.post-photos {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    align-items: center;
     gap: 12px;
 }
 
-.post-photos img {
+.user form {
+    display: inline;
+    margin: 0;
+}
+
+/* log out: white outlined button on the red header */
+.link-button {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid var(--white);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.link-button:hover {
+    background: var(--white);
+    color: var(--red);
+}
+
+/* ---------- page layout ---------- */
+main {
+    max-width: 960px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* ---------- tables ---------- */
+table {
     width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
+    border-collapse: collapse;
+    background: var(--white);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
     border-radius: 8px;
+    overflow: hidden;
 }
 
-.post-caption {
-    font-size: 1.1em;
-    color: darkblue;
+th {
+    background: var(--red);
+    color: var(--white);
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
 }
 
-.post-likes {
-    font-weight: bold;
-    color: darkblue;
+td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
 }
 
-.post-comments p {
-    margin: 6px 0;
+tr:last-child td {
+    border-bottom: none;
 }
 
-.comment-time {
-    color: #bbb;
-    font-size: 0.85em;
-    margin-left: 6px;
+tr:nth-child(odd) td {
+    background: #fcfcfc;
 }
 
-/* update and delete links that look like buttons */
-.post-actions a {
+tr:hover td {
+    background: var(--red-light);
+}
+
+/* ---------- buttons ---------- */
+.button,
+button[type="submit"]:not(.link-button) {
     display: inline-block;
-    padding: 6px 14px;
-    margin-right: 8px;
-    border: 1px solid darkblue;
-    border-radius: 4px;
-    color: darkblue;
+    background: var(--red);
+    color: var(--white);
+    border: 2px solid var(--red);
+    border-radius: 6px;
+    padding: 8px 18px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
 }
 
-.post-actions a:hover {
-    background-color: aliceblue;
+.button:hover,
+button[type="submit"]:not(.link-button):hover {
+    background: var(--red-dark);
+    border-color: var(--red-dark);
+    color: var(--white);
+    text-decoration: none;
 }
 
-/* delete page */
-.post-page form {
-    display: inline-block;
-    margin-right: 8px;
+/* ---------- forms ---------- */
+form p {
+    margin: 0 0 14px 0;
 }
 
-.post-page form input[value="Delete"] {
-    background: crimson;
+form label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 4px;
 }
 
-.delete-preview {
-    width: 200px;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    background: var(--white);
+    max-width: 100%;
 }
 
-/* post feed */
-.feed {
-    max-width: 600px;
-    margin: 20px auto;
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.15);
 }
 
-.feed-post {
-    border: 1px solid aliceblue;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 30px;
-}
-
-.feed-author {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-
-.feed-author img {
-    width: 40px;
-    height: 40px;
-    object-fit: cover;
-    border-radius: 50%;
-}
-
-.feed-photo {
+textarea {
     width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 8px;
 }
 
-/* footer navigation */
-.footer-nav {
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--red);
+    vertical-align: middle;
+}
+
+/* search bar */
+.card form input[name="q"] {
+    min-width: 260px;
+}
+
+/* score inputs in the grade calculator table */
+td input[type="number"] {
+    width: 140px;
+}
+
+/* errors from Django forms and the calculator */
+.errorlist {
+    color: var(--red);
+    background: var(--red-light);
+    border-left: 4px solid var(--red);
+    font-weight: 600;
+    list-style: none;
+    padding: 8px 12px;
+    margin: 8px 0;
+}
+
+/* ---------- course report: summary numbers ---------- */
+.stats {
     display: flex;
-    gap: 20px;
+    gap: 12px;
 }
 
-.footer-nav a {
-    margin-left: 0;
+.stat {
+    flex: 1;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-/* responsive styles when width is less than 560px */
-@media screen and (max-width: 560px) {
+.stat strong {
+    display: block;
+    font-size: 34px;
+    color: var(--red);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 640px) {
+    header {
+        padding: 14px 16px;
+    }
+
     header h1 {
-        font-size: 1.2em;
+        font-size: 22px;
     }
 
-    nav li {
-        display: block;
-        margin-left: 0px;
-        font-size: 14px;
-        width: 100%;
+    .user {
+        margin-left: 0;
     }
 
-    nav button {
-        font-size: 20px;
-    }
-
-    .profile-page {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .footer-nav {
+    .stats {
         flex-wrap: wrap;
-        gap: 12px;
     }
 
-    /* on mobile, display image as max 95% of available width*/
-    img {
-        max-width: 95%;
+    .stat {
+        flex: 1 1 40%;
+    }
+
+    th, td {
+        padding: 8px;
     }
 }

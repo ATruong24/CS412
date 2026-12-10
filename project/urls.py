@@ -22,8 +22,7 @@ urlpatterns = [
     path('course/add', CreateCourseView.as_view(), name='create_course'),
     path('professor/add', CreateProfessorView.as_view(), name='create_professor'),
     path('course/<int:pk>/add_offering', CreateOfferingView.as_view(), name='create_offering'),
-    path('offering/<int:pk>/add_component', CreateGradeComponentView.as_view(),
-         name='create_grade_component'),
+    path('offering/<int:pk>/add_component', CreateGradeComponentView.as_view(), name='create_grade_component'),
 
     # Reviews
     path('offering/<int:pk>/review', CreateReviewView.as_view(), name='create_review'),
@@ -31,9 +30,6 @@ urlpatterns = [
     path('review/<int:pk>/delete', DeleteReviewView.as_view(), name='delete_review'),
 
     # Login / Logout
-    path('login/', auth_views.LoginView.as_view(template_name='project/login.html',
-                                                redirect_authenticated_user=True),
-         name='project_login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='course_list'),
-         name='project_logout'),
+    path('login/', auth_views.LoginView.as_view(template_name='project/login.html', redirect_authenticated_user=True), name='project_login'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='course_list'), name='project_logout'),
 ]

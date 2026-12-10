@@ -6,12 +6,12 @@ Date: Fall 2026
 
 from django import forms
 from .models import Review, Profile, Course, Professor, Offering, GradeComponent
-# choices for the 1-5 rating drop-downs
+# CHoices for the 1-5 rating drop-downs
 RATING_CHOICES = [(i, str(i)) for i in range(1, 6)]
 
 
 class ReviewForm(forms.ModelForm):
-    '''Create or update a Review; the offering and student are set by the view.'''
+    '''Create or update a Review'''
 
     class Meta:
         model = Review
@@ -38,9 +38,9 @@ class ProfileForm(forms.ModelForm):
         model = Profile
         fields = ['display_name', 'major', 'graduation_year']
         labels = {
-            'display_name': 'Display name (shown on your reviews)',
+            'display_name': 'Display Name (shown on your reviews)',
             'major': 'Major (optional)',
-            'graduation_year': 'Graduation year (optional)',
+            'graduation_year': 'Graduation Year (optional)',
         }
 
 class CourseForm(forms.ModelForm):
@@ -57,25 +57,15 @@ class CourseForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'rows': 3}),
         }
 
-    def clean_department(self):
-        '''Store departments in capitals, so "cs" and "CS" are the same department.'''
-        return self.cleaned_data['department'].strip().upper()
-
-
 class ProfessorForm(forms.ModelForm):
-    '''Add a new professor.'''
+    '''Add a new professor'''
 
     class Meta:
         model = Professor
         fields = ['first_name', 'last_name', 'department']
 
-    def clean_department(self):
-        '''Store departments in capitals.'''
-        return self.cleaned_data['department'].strip().upper()
-
-
 class OfferingForm(forms.ModelForm):
-    '''Add a new offering of a course; the course is set by the view.'''
+    '''Add a new offering of a course'''
 
     class Meta:
         model = Offering
@@ -83,7 +73,7 @@ class OfferingForm(forms.ModelForm):
 
 
 class GradeComponentForm(forms.ModelForm):
-    '''Add one part of an offering's grading breakdown; offering and submitter are set by the view.'''
+    '''Add one part of an offering's grading breakdown'''
 
     class Meta:
         model = GradeComponent

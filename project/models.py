@@ -85,7 +85,6 @@ class Review(models.Model):
 
     offering = models.ForeignKey(Offering, on_delete=models.CASCADE)
     profile = models.ForeignKey(Profile, on_delete=models.CASCADE)
-
     overall_rating = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
     difficulty = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
     hours_per_week = models.IntegerField(validators=[MinValueValidator(0)])
